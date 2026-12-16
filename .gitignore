@@ -1,0 +1,20 @@
+
+# Rust build output
+/target/
+
+# SQLite temporary files
+*.db-shm
+*.db-wal
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and backups
+*.log
+*.bak
+
+# OS files
+.DS_Store
+Thumbs.db

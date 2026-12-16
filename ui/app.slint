@@ -1,0 +1,887 @@
+import { XPTheme } from "theme/xp_theme.slint";
+
+export component CheckWindow inherits Window {
+    title: "Open Accounts";
+    width: root.current-screen == "dashboard" ? 900px : 560px;
+    height: root.current-screen == "registration" ? 760px
+        : root.current-screen == "login" ? 600px
+        : root.current-screen == "dashboard" ? 650px : 720px;
+    no-frame: true;
+    default-font-family: "DejaVu Sans";
+    default-font-size: 14px;
+    background: XPTheme.window-bg;
+
+    in-out property <string> database-path: "crates/oa_database/data/";
+    in-out property <string> backup-path: "Backup folder not selected";
+    in-out property <string> platform-title: "OPEN ACCOUNTS - Linux OS - Installation";
+    in-out property <string> current-screen: "check";
+    in-out property <string> database-status: "NOT CHECKED";
+    in-out property <string> schema-status: "PENDING";
+    in-out property <string> user-status: "NOT CHECKED";
+    in-out property <string> status-message: "";
+    in-out property <string> check-action-label: "Create Admin User";
+    in-out property <string> app-mode: "RUN";
+
+    in-out property <string> registration-username: "";
+    in-out property <string> registration-username-status:
+        "Use 4-20 letters, numbers, or underscores.";
+    in-out property <string> registration-password: "";
+    in-out property <string> registration-password-status:
+        "Use 12+ characters with uppercase, lowercase, a number, and a symbol.";
+    in-out property <string> registration-passcode-1: "";
+    in-out property <string> registration-passcode-2: "";
+    in-out property <string> registration-passcode-3: "";
+    in-out property <string> registration-passcode-4: "";
+    in-out property <string> registration-passcode-5: "";
+    in-out property <string> registration-passcode-6: "";
+    in-out property <bool> show-registration-password: false;
+    in-out property <bool> show-registration-passcode: false;
+
+    in-out property <string> login-username: "";
+    in-out property <string> login-password: "";
+    in-out property <string> login-passcode: "";
+    in-out property <bool> show-login-password: false;
+    in-out property <bool> show-login-passcode: false;
+
+    in-out property <string> session-user-id: "";
+    in-out property <string> session-username: "";
+    in-out property <string> session-role: "";
+    in-out property <string> session-platform: "";
+    in-out property <string> session-mode: "";
+
+    callback browse-database();
+    callback browse-backup();
+    callback create-user();
+    callback close-application();
+    callback register-user();
+    callback cancel-registration();
+    callback submit-login();
+    callback demo-login();
+    callback logout();
+    callback username-edited();
+    callback password-edited();
+
+    Rectangle {
+        width: root.width;
+        height: root.height;
+        background: XPTheme.window-bg;
+
+        VerticalLayout {
+            visible: root.current-screen == "check"
+                || root.current-screen == "registration";
+            width: root.width;
+            height: root.height;
+            spacing: 0px;
+
+            Rectangle {
+                height: 36px;
+                background: XPTheme.titlebar-bg;
+                WindowMoveArea {
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 6px;
+                        spacing: 8px;
+                        Text {
+                            text: "OPEN ACCOUNTS";
+                            color: #FFFFFF;
+                            font-size: 14px;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: root.platform-title;
+                            color: #FFFFFF;
+                            font-size: 14px;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                        }
+                        Rectangle { background: transparent; }
+                        Rectangle {
+                            width: 28px;
+                            height: 28px;
+                            background: #C75050;
+                            border-radius: 3px;
+                            Text {
+                                text: "X";
+                                color: #FFFFFF;
+                                font-size: 15px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                clicked => { root.close-application(); }
+                            }
+                        }
+                    }
+                }
+            }
+
+            VerticalLayout {
+                padding: 12px;
+                spacing: 7px;
+
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 2px;
+                    Text {
+                        text: "OPEN ACCOUNTS";
+                        color: XPTheme.heading-text;
+                        font-size: 24px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                    }
+                    Text {
+                        text: "MAXATOM SYSTEMS  |  V.010 BETA";
+                        color: XPTheme.muted-text;
+                        font-size: 12px;
+                        horizontal-alignment: center;
+                    }
+                    Text {
+                        text: "SYSTEM INITIALIZATION";
+                        color: XPTheme.body-text;
+                        font-size: 16px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                    }
+                }
+
+                Rectangle {
+                    background: XPTheme.panel-bg;
+                    border-color: XPTheme.panel-border;
+                    border-width: 1px;
+                    border-radius: 4px;
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 6px;
+                        Text {
+                            text: "1. DATABASE CONFIGURATION";
+                            color: XPTheme.heading-text;
+                            font-size: 16px;
+                            font-weight: 700;
+                        }
+                        Text { text: "Database Location"; color: XPTheme.body-text; }
+                        HorizontalLayout {
+                            spacing: 5px;
+                            Rectangle {
+                                background: XPTheme.input-bg;
+                                border-color: XPTheme.input-border;
+                                border-width: 1px;
+                                height: 34px;
+                                Text {
+                                    text: root.database-path;
+                                    x: 8px;
+                                    color: XPTheme.body-text;
+                                    font-size: 14px;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+                            }
+                            Rectangle {
+                                width: 48px;
+                                height: 34px;
+                                background: XPTheme.button-bg;
+                                border-color: XPTheme.button-border;
+                                border-width: 1px;
+                                border-radius: 3px;
+                                Text {
+                                    text: "...";
+                                    color: XPTheme.button-text;
+                                    font-size: 18px;
+                                    font-weight: 700;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                TouchArea { clicked => { root.browse-database(); } }
+                            }
+                        }
+                        Text { text: "Backup Folder"; color: XPTheme.body-text; }
+                        HorizontalLayout {
+                            spacing: 5px;
+                            Rectangle {
+                                background: XPTheme.input-bg;
+                                border-color: XPTheme.input-border;
+                                border-width: 1px;
+                                height: 34px;
+                                Text {
+                                    text: root.backup-path;
+                                    x: 8px;
+                                    color: XPTheme.body-text;
+                                    font-size: 14px;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+                            }
+                            Rectangle {
+                                width: 48px;
+                                height: 34px;
+                                background: XPTheme.button-bg;
+                                border-color: XPTheme.button-border;
+                                border-width: 1px;
+                                border-radius: 3px;
+                                Text {
+                                    text: "...";
+                                    color: XPTheme.button-text;
+                                    font-size: 18px;
+                                    font-weight: 700;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                TouchArea { clicked => { root.browse-backup(); } }
+                            }
+                        }
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 9px;
+                            Rectangle {
+                                width: 22px;
+                                height: 22px;
+                                background: #FFFFFF;
+                                border-color: #7F9DB9;
+                                border-width: 1px;
+                                border-radius: 2px;
+                            }
+                            Text {
+                                text: "Enable Server Backup";
+                                color: XPTheme.body-text;
+                                font-size: 14px;
+                                font-weight: 600;
+                            }
+                            Text {
+                                text: "(Coming Later)";
+                                color: XPTheme.muted-text;
+                                font-size: 14px;
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    background: XPTheme.panel-bg;
+                    border-color: XPTheme.panel-border;
+                    border-width: 1px;
+                    border-radius: 4px;
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 7px;
+                        Text {
+                            text: "2. VERIFICATION STATUS";
+                            color: XPTheme.heading-text;
+                            font-size: 16px;
+                            font-weight: 700;
+                        }
+                        HorizontalLayout {
+                            alignment: space-between;
+                            Text { text: "Database"; color: XPTheme.body-text; }
+                            Text { text: root.database-status; color: #B07800; }
+                        }
+                        HorizontalLayout {
+                            alignment: space-between;
+                            Text { text: "Database Schema"; color: XPTheme.body-text; }
+                            Text { text: root.schema-status; color: XPTheme.muted-text; }
+                        }
+                        HorizontalLayout {
+                            alignment: space-between;
+                            Text { text: "Primary User"; color: XPTheme.body-text; }
+                            Text { text: root.user-status; color: #B07800; }
+                        }
+                    }
+                }
+
+                Text {
+                    text: root.status-message;
+                    color: #9B2020;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+                Rectangle {
+                    background: XPTheme.warning-bg;
+                    border-color: XPTheme.warning-border;
+                    border-width: 1px;
+                    border-radius: 4px;
+                    VerticalLayout {
+                        padding: 8px;
+                        spacing: 3px;
+                        Text {
+                            text: "INITIAL SETUP";
+                            color: XPTheme.warning-text;
+                            font-size: 14px;
+                            font-weight: 700;
+                        }
+                        Text {
+                            text: "Database and primary-user verification is required before login.";
+                            color: XPTheme.body-text;
+                            font-size: 14px;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+                Rectangle {
+                    height: 38px;
+                    background: XPTheme.primary-button-bg;
+                    border-color: XPTheme.primary-button-border;
+                    border-width: 1px;
+                    border-radius: 3px;
+                    Text {
+                        text: root.check-action-label;
+                        color: XPTheme.primary-button-text;
+                        font-size: 14px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea { clicked => { root.create-user(); } }
+                }
+                Rectangle {
+                    height: 38px;
+                    background: XPTheme.button-bg;
+                    border-color: XPTheme.button-border;
+                    border-width: 1px;
+                    border-radius: 3px;
+                    Text {
+                        text: "Close Application";
+                        color: XPTheme.button-text;
+                        font-size: 14px;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea { clicked => { root.close-application(); } }
+                }
+                Text {
+                    text: "OA DESKTOP  |  DATABASE CONTROLLER";
+                    color: XPTheme.muted-text;
+                    font-size: 12px;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+
+        if root.current-screen == "registration": Rectangle {
+            x: 0px;
+            y: 0px;
+            width: root.width;
+            height: root.height;
+            background: #80000000;
+            TouchArea {
+                width: parent.width;
+                height: parent.height;
+                clicked => { }
+            }
+        }
+
+        if root.current-screen == "registration": Rectangle {
+            x: 20px;
+            y: 20px;
+            width: root.width - 40px;
+            height: root.height - 40px;
+            background: XPTheme.window-bg;
+            border-color: XPTheme.panel-border;
+            border-width: 1px;
+            border-radius: 4px;
+
+            VerticalLayout {
+                spacing: 0px;
+                Rectangle {
+                    height: 36px;
+                    background: XPTheme.titlebar-bg;
+                    Text {
+                        text: "OPEN ACCOUNTS  -  CREATE ADMIN USER";
+                        x: 12px;
+                        color: #FFFFFF;
+                        font-size: 14px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                }
+
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 6px;
+                    Text {
+                        text: "Create Primary Admin";
+                        color: XPTheme.heading-text;
+                        font-size: 22px;
+                        font-weight: 700;
+                    }
+                    Text {
+                        text: "Username (4-20 letters, numbers, or underscores)";
+                        color: XPTheme.body-text;
+                        font-size: 14px;
+                    }
+                    Rectangle {
+                        height: 34px;
+                        background: XPTheme.input-bg;
+                        border-color: XPTheme.input-border;
+                        border-width: 1px;
+                        TextInput {
+                            text <=> root.registration-username;
+                            x: 8px;
+                            width: parent.width - 16px;
+                            height: parent.height;
+                            color: XPTheme.body-text;
+                            edited => { root.username-edited(); }
+                        }
+                    }
+                    Text {
+                        text: root.registration-username-status;
+                        color: root.registration-username-status == "Username looks good."
+                            ? #267326 : XPTheme.muted-text;
+                        font-size: 12px;
+                    }
+                    Text { text: "Password"; color: XPTheme.body-text; }
+                    Rectangle {
+                        height: 34px;
+                        background: XPTheme.input-bg;
+                        border-color: XPTheme.input-border;
+                        border-width: 1px;
+                        TextInput {
+                            text <=> root.registration-password;
+                            input-type: root.show-registration-password
+                                ? InputType.text : InputType.password;
+                            x: 8px;
+                            width: parent.width - 16px;
+                            height: parent.height;
+                            color: XPTheme.body-text;
+                            edited => { root.password-edited(); }
+                        }
+                    }
+                    Text {
+                        text: root.registration-password-status;
+                        color: root.registration-password-status == "Password meets requirements."
+                            ? #267326 : XPTheme.muted-text;
+                        font-size: 12px;
+                    }
+                    Rectangle {
+                        height: 26px;
+                        background: transparent;
+                        Text {
+                            text: root.show-registration-password ? "Hide Password" : "Show Password";
+                            color: XPTheme.heading-text;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            clicked => {
+                                root.show-registration-password = !root.show-registration-password;
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 4px;
+                        Text { text: "Six-digit passcode"; color: XPTheme.body-text; }
+                        Rectangle { background: transparent; }
+                        Rectangle {
+                            width: 100px;
+                            height: 24px;
+                            background: transparent;
+                            Text {
+                                text: root.show-registration-passcode ? "Hide Passcode" : "Show Passcode";
+                                color: XPTheme.heading-text;
+                                font-size: 12px;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                clicked => {
+                                    root.show-registration-passcode = !root.show-registration-passcode;
+                                }
+                            }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Rectangle {
+                            width: 42px; height: 42px;
+                            background: XPTheme.input-bg;
+                            border-color: XPTheme.input-border; border-width: 1px;
+                            p1 := TextInput {
+                                text <=> root.registration-passcode-1;
+                                input-type: number;
+                                color: root.show-registration-passcode ? XPTheme.body-text : transparent;
+                                horizontal-alignment: center; vertical-alignment: center;
+                                edited => { if (!self.text.is-empty) { p2.focus(); } }
+                            }
+                            if !root.show-registration-passcode
+                                && !root.registration-passcode-1.is-empty: Text {
+                                text: "*"; color: XPTheme.body-text;
+                                horizontal-alignment: center; vertical-alignment: center;
+                            }
+                        }
+                        Rectangle {
+                            width: 42px; height: 42px;
+                            background: XPTheme.input-bg;
+                            border-color: XPTheme.input-border; border-width: 1px;
+                            p2 := TextInput {
+                                text <=> root.registration-passcode-2;
+                                input-type: number;
+                                color: root.show-registration-passcode ? XPTheme.body-text : transparent;
+                                horizontal-alignment: center; vertical-alignment: center;
+                                edited => { if (!self.text.is-empty) { p3.focus(); } }
+                                key-pressed(event) => {
+                                    if (self.text.is-empty && event.text == "\u{8}") {
+                                        p1.focus(); return EventResult.accept;
+                                    }
+                                    return EventResult.reject;
+                                }
+                            }
+                            if !root.show-registration-passcode
+                                && !root.registration-passcode-2.is-empty: Text {
+                                text: "*"; color: XPTheme.body-text;
+                                horizontal-alignment: center; vertical-alignment: center;
+                            }
+                        }
+                        Rectangle {
+                            width: 42px; height: 42px;
+                            background: XPTheme.input-bg;
+                            border-color: XPTheme.input-border; border-width: 1px;
+                            p3 := TextInput {
+                                text <=> root.registration-passcode-3;
+                                input-type: number;
+                                color: root.show-registration-passcode ? XPTheme.body-text : transparent;
+                                horizontal-alignment: center; vertical-alignment: center;
+                                edited => { if (!self.text.is-empty) { p4.focus(); } }
+                                key-pressed(event) => {
+                                    if (self.text.is-empty && event.text == "\u{8}") {
+                                        p2.focus(); return EventResult.accept;
+                                    }
+                                    return EventResult.reject;
+                                }
+                            }
+                            if !root.show-registration-passcode
+                                && !root.registration-passcode-3.is-empty: Text {
+                                text: "*"; color: XPTheme.body-text;
+                                horizontal-alignment: center; vertical-alignment: center;
+                            }
+                        }
+                        Rectangle {
+                            width: 42px; height: 42px;
+                            background: XPTheme.input-bg;
+                            border-color: XPTheme.input-border; border-width: 1px;
+                            p4 := TextInput {
+                                text <=> root.registration-passcode-4;
+                                input-type: number;
+                                color: root.show-registration-passcode ? XPTheme.body-text : transparent;
+                                horizontal-alignment: center; vertical-alignment: center;
+                                edited => { if (!self.text.is-empty) { p5.focus(); } }
+                                key-pressed(event) => {
+                                    if (self.text.is-empty && event.text == "\u{8}") {
+                                        p3.focus(); return EventResult.accept;
+                                    }
+                                    return EventResult.reject;
+                                }
+                            }
+                            if !root.show-registration-passcode
+                                && !root.registration-passcode-4.is-empty: Text {
+                                text: "*"; color: XPTheme.body-text;
+                                horizontal-alignment: center; vertical-alignment: center;
+                            }
+                        }
+                        Rectangle {
+                            width: 42px; height: 42px;
+                            background: XPTheme.input-bg;
+                            border-color: XPTheme.input-border; border-width: 1px;
+                            p5 := TextInput {
+                                text <=> root.registration-passcode-5;
+                                input-type: number;
+                                color: root.show-registration-passcode ? XPTheme.body-text : transparent;
+                                horizontal-alignment: center; vertical-alignment: center;
+                                edited => { if (!self.text.is-empty) { p6.focus(); } }
+                                key-pressed(event) => {
+                                    if (self.text.is-empty && event.text == "\u{8}") {
+                                        p4.focus(); return EventResult.accept;
+                                    }
+                                    return EventResult.reject;
+                                }
+                            }
+                            if !root.show-registration-passcode
+                                && !root.registration-passcode-5.is-empty: Text {
+                                text: "*"; color: XPTheme.body-text;
+                                horizontal-alignment: center; vertical-alignment: center;
+                            }
+                        }
+                        Rectangle {
+                            width: 42px; height: 42px;
+                            background: XPTheme.input-bg;
+                            border-color: XPTheme.input-border; border-width: 1px;
+                            p6 := TextInput {
+                                text <=> root.registration-passcode-6;
+                                input-type: number;
+                                color: root.show-registration-passcode ? XPTheme.body-text : transparent;
+                                horizontal-alignment: center; vertical-alignment: center;
+                                key-pressed(event) => {
+                                    if (self.text.is-empty && event.text == "\u{8}") {
+                                        p5.focus(); return EventResult.accept;
+                                    }
+                                    return EventResult.reject;
+                                }
+                            }
+                            if !root.show-registration-passcode
+                                && !root.registration-passcode-6.is-empty: Text {
+                                text: "*"; color: XPTheme.body-text;
+                                horizontal-alignment: center; vertical-alignment: center;
+                            }
+                        }
+                    }
+                    Text {
+                        text: root.status-message;
+                        color: #9B2020;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                    }
+                    Rectangle {
+                        height: 36px;
+                        background: XPTheme.primary-button-bg;
+                        border-color: XPTheme.primary-button-border;
+                        border-width: 1px;
+                        border-radius: 3px;
+                        Text {
+                            text: "Create Admin User";
+                            color: XPTheme.primary-button-text;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea { clicked => { root.register-user(); } }
+                    }
+                    Rectangle {
+                        height: 36px;
+                        background: XPTheme.button-bg;
+                        border-color: XPTheme.button-border;
+                        border-width: 1px;
+                        border-radius: 3px;
+                        Text {
+                            text: "Cancel";
+                            color: XPTheme.button-text;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea { clicked => { root.cancel-registration(); } }
+                    }
+                    Rectangle { background: transparent; }
+                }
+            }
+        }
+
+        if root.current-screen == "login": VerticalLayout {
+            width: root.width;
+            height: root.height;
+            spacing: 0px;
+            Rectangle {
+                height: 36px;
+                background: XPTheme.titlebar-bg;
+                Text {
+                    text: "OPEN ACCOUNTS  -  LOGIN";
+                    x: 12px;
+                    color: #FFFFFF;
+                    font-size: 14px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+            }
+            VerticalLayout {
+                padding: 18px;
+                spacing: 9px;
+                Text {
+                    text: "Sign in";
+                    color: XPTheme.heading-text;
+                    font-size: 22px;
+                    font-weight: 700;
+                }
+                Text { text: "Mode: " + root.app-mode; color: XPTheme.muted-text; font-size: 12px; }
+                Text { text: "Username"; color: XPTheme.body-text; }
+                Rectangle {
+                    height: 36px;
+                    background: XPTheme.input-bg;
+                    border-color: XPTheme.input-border;
+                    border-width: 1px;
+                    TextInput {
+                        text <=> root.login-username;
+                        x: 8px; width: parent.width - 16px; height: parent.height;
+                        color: XPTheme.body-text;
+                    }
+                }
+                Text { text: "Password"; color: XPTheme.body-text; }
+                Rectangle {
+                    height: 36px;
+                    background: XPTheme.input-bg;
+                    border-color: XPTheme.input-border;
+                    border-width: 1px;
+                    TextInput {
+                        text <=> root.login-password;
+                        input-type: root.show-login-password ? InputType.text : InputType.password;
+                        x: 8px; width: parent.width - 16px; height: parent.height;
+                        color: XPTheme.body-text;
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 6px;
+                    Text { text: "Passcode"; color: XPTheme.body-text; }
+                    Rectangle { background: transparent; }
+                    Rectangle {
+                        width: 48px;
+                        height: 24px;
+                        background: transparent;
+                        Text {
+                            text: root.show-login-passcode ? "Hide" : "Show";
+                            color: XPTheme.heading-text;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            clicked => { root.show-login-passcode = !root.show-login-passcode; }
+                        }
+                    }
+                }
+                Rectangle {
+                    height: 36px;
+                    background: XPTheme.input-bg;
+                    border-color: XPTheme.input-border;
+                    border-width: 1px;
+                    TextInput {
+                        text <=> root.login-passcode;
+                        input-type: root.show-login-passcode ? InputType.number : InputType.password;
+                        x: 8px; width: parent.width - 16px; height: parent.height;
+                        color: XPTheme.body-text;
+                    }
+                }
+                Text {
+                    text: root.status-message;
+                    color: #9B2020;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+                Rectangle {
+                    height: 38px;
+                    background: XPTheme.primary-button-bg;
+                    border-color: XPTheme.primary-button-border;
+                    border-width: 1px;
+                    border-radius: 3px;
+                    Text {
+                        text: "Login";
+                        color: XPTheme.primary-button-text;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea { clicked => { root.submit-login(); } }
+                }
+                Rectangle {
+                    visible: root.app-mode == "DEMO";
+                    height: 38px;
+                    background: XPTheme.button-bg;
+                    border-color: XPTheme.button-border;
+                    border-width: 1px;
+                    border-radius: 3px;
+                    Text {
+                        text: "Continue with Verified Demo Session";
+                        color: XPTheme.button-text;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea { clicked => { root.demo-login(); } }
+                }
+                Rectangle {
+                    height: 38px;
+                    background: XPTheme.button-bg;
+                    border-color: XPTheme.button-border;
+                    border-width: 1px;
+                    border-radius: 3px;
+                    Text {
+                        text: "Back";
+                        color: XPTheme.button-text;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea { clicked => { root.current-screen = "check"; } }
+                }
+                Rectangle { background: transparent; }
+            }
+        }
+
+        if root.current-screen == "dashboard": HorizontalLayout {
+            width: root.width;
+            height: root.height;
+            spacing: 0px;
+            Rectangle {
+                width: 190px;
+                background: #D7D3C5;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 10px;
+                    Text {
+                        text: "OPEN ACCOUNTS";
+                        color: XPTheme.heading-text;
+                        font-size: 18px;
+                        font-weight: 700;
+                    }
+                    for item in ["Dashboard", "Accounts", "Masters", "Transactions", "Reports", "Settings"] : Text {
+                        text: item;
+                        color: XPTheme.body-text;
+                        font-size: 14px;
+                    }
+                }
+            }
+            VerticalLayout {
+                spacing: 14px;
+                padding: 24px;
+                Rectangle {
+                    height: 36px;
+                    background: XPTheme.titlebar-bg;
+                    Text {
+                        text: "OPEN ACCOUNTS  -  DASHBOARD";
+                        x: 12px;
+                        color: #FFFFFF;
+                        font-size: 14px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                }
+                Text {
+                    text: "Welcome, " + root.session-username;
+                    color: XPTheme.heading-text;
+                    font-size: 24px;
+                    font-weight: 700;
+                }
+                Text {
+                    text: "MAXATOM SYSTEMS  |  V.010 BETA";
+                    color: XPTheme.muted-text;
+                    font-size: 14px;
+                }
+                Rectangle {
+                    background: XPTheme.panel-bg;
+                    border-color: XPTheme.panel-border;
+                    border-width: 1px;
+                    border-radius: 4px;
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 9px;
+                        Text { text: "User: " + root.session-username; color: XPTheme.body-text; }
+                        Text { text: "User ID: " + root.session-user-id; color: XPTheme.body-text; }
+                        Text { text: "Role: " + root.session-role; color: XPTheme.body-text; }
+                        Text { text: "Platform: " + root.session-platform; color: XPTheme.body-text; }
+                        Text { text: "Application version: V.010 Beta"; color: XPTheme.body-text; }
+                        Text { text: "Database connection: Verified"; color: XPTheme.body-text; }
+                        Text { text: "Mode: " + root.session-mode; color: XPTheme.body-text; }
+                    }
+                }
+                Rectangle {
+                    width: 140px;
+                    height: 38px;
+                    background: XPTheme.button-bg;
+                    border-color: XPTheme.button-border;
+                    border-width: 1px;
+                    border-radius: 3px;
+                    Text {
+                        text: "Logout";
+                        color: XPTheme.button-text;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea { clicked => { root.logout(); } }
+                }
+                Rectangle { background: transparent; }
+            }
+        }
+    }
+}

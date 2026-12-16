@@ -1,0 +1,6 @@
+{
+    "check_window": "run",
+    "user_window": "run",
+    "login_window": "run",
+    "dashboard_window": "run"
+}

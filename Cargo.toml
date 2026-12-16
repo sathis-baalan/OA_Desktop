@@ -1,0 +1,29 @@
+
+[workspace]
+resolver = "3"
+
+members = [
+    ".",
+    "crates/oa_core",
+    "crates/oa_database",
+    "crates/oa_accounting",
+]
+
+[package]
+name = "oa_desktop"
+version = "0.1.0"
+edition = "2024"
+build = "build.rs"
+
+[dependencies]
+oa_core = { path = "crates/oa_core" }
+oa_database = { path = "crates/oa_database" }
+oa_accounting = { path = "crates/oa_accounting" }
+rfd ="0.15"
+slint = "1"
+argon2 = "0.5"
+serde_json = "1.0.157"
+rand_core = { version = "0.6", features = ["getrandom"] }
+
+[build-dependencies]
+slint-build = "1"
